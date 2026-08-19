@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مزيكا توتا | الإدارة</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-950 text-white">
+  <div class="mx-auto max-w-7xl px-4 py-8">
+    <div class="mb-8 flex items-center justify-between gap-4 flex-wrap">
+      <div>
+        <h1 class="text-3xl font-black">لوحة الإدارة</h1>
+        <p class="text-white/60">إدارة الأغاني، الرفع، والحالة العامة للموقع.</p>
+      </div>
+      <a href="index.html" class="rounded-full border border-white/15 px-4 py-2">العودة للرئيسية</a>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-3">
+      <section class="rounded-3xl bg-white/5 p-6 border border-white/10">
+        <h2 class="mb-4 text-xl font-bold">إحصائيات سريعة</h2>
+        <div class="space-y-3 text-white/80">
+          <div class="rounded-2xl bg-black/20 p-4">الأغاني: 128</div>
+          <div class="rounded-2xl bg-black/20 p-4">الفنانين: 24</div>
+          <div class="rounded-2xl bg-black/20 p-4">الزيارات اليوم: 3,420</div>
+        </div>
+      </section>
+
+      <section class="lg:col-span-2 rounded-3xl bg-white/5 p-6 border border-white/10">
+        <h2 class="mb-4 text-xl font-bold">إضافة أغنية</h2>
+        <form id="songForm" class="grid gap-4 md:grid-cols-2">
+          <input id="songTitle" class="rounded-2xl bg-black/30 px-4 py-3 outline-none" placeholder="اسم الأغنية" required />
+          <input id="artistName" class="rounded-2xl bg-black/30 px-4 py-3 outline-none" placeholder="اسم الفنان" required />
+          <input id="coverUrl" class="rounded-2xl bg-black/30 px-4 py-3 outline-none md:col-span-2" placeholder="رابط الغلاف" />
+          <input id="mp3Url" class="rounded-2xl bg-black/30 px-4 py-3 outline-none md:col-span-2" placeholder="رابط الملف الصوتي" readonly />
+          <div class="md:col-span-2 rounded-2xl border border-dashed border-white/20 bg-black/20 p-4">
+            <label class="mb-2 block text-sm text-white/70">رفع ملف MP3 من اللاب توب</label>
+            <input id="mp3File" type="file" accept="audio/mpeg,audio/mp3" class="block w-full text-sm text-white/70 file:mr-4 file:rounded-full file:border-0 file:bg-fuchsia-600 file:px-4 file:py-2 file:text-white hover:file:bg-fuchsia-500" />
+            <p class="mt-2 text-xs text-white/50">الملف بيتحفظ محليًا كرابط داخل الصفحة، ولو عايز حفظ سحابي اربطه بـ Supabase Storage.</p>
+          </div>
+          <textarea id="description" class="rounded-2xl bg-black/30 px-4 py-3 outline-none md:col-span-2" rows="4" placeholder="الوصف"></textarea>
+          <button id="saveBtn" type="submit" class="rounded-2xl bg-fuchsia-600 px-4 py-3 font-semibold md:col-span-2">حفظ</button>
+          <p id="status" class="md:col-span-2 text-sm text-white/70"></p>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const mp3File = document.getElementById('mp3File');
+    const mp3Url = document.getElementById('mp3Url');
+    const form = document.getElementById('songForm');
+    const status = document.getElementById('status');
+    const saveBtn = document.getElementById('saveBtn');
+
+    mp3File.addEventListener('change', () => {
+      const file = mp3File.files && mp3File.files[0];
+      if (!file) return;
+      mp3Url.value = URL.createObjectURL(file);
+      status.textContent = 'تم تجهيز رابط الملف للمعاينة داخل المتصفح. لرفعه فعليًا على الموقع استخدم Supabase Storage.';
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('songTitle').value.trim();
+      const artist = document.getElementById('artistName').value.trim();
+      const cover = document.getElementById('coverUrl').value.trim();
+      const audio = document.getElementById('mp3Url').value.trim();
+      const description = document.getElementById('description').value.trim();
+
+      const song = { title, artist, cover, audio, description, createdAt: new Date().toISOString() };
+      const items = JSON.parse(localStorage.getItem('mazeky-songs') || '[]');
+      items.unshift(song);
+      localStorage.setItem('mazeky-songs', JSON.stringify(items));
+      status.textContent = 'تم حفظ الأغنية محليًا داخل المتصفح. لو عايزها تظهر لكل الزوار لازم ربط قاعدة بيانات/استضافة ملفات.';
+      saveBtn.textContent = 'تم الحفظ';
+      setTimeout(() => saveBtn.textContent = 'حفظ', 1500);
+      form.reset();
+      mp3Url.value = '';
+    });
+  </script>
+<script>window.parent.postMessage({ action: "ready" }, "*"); 
+ 
+window.console = new Proxy(console, {
+  get(target, prop) {
+    if (['log', 'warn', 'error'].includes(prop)) {
+      return new Proxy(target[prop], {
+        apply(fn, thisArg, args) {
+          fn.apply(thisArg, args);
+          window.parent.postMessage({ action: 'console', 
+            type: prop, 
+            args: args.map((arg) => {
+              try {
+                return JSON.stringify(arg).replace(/^["']|["']$/g, '');
+              } catch (e) {
+                return arg;
+              }
+            }) 
+          }, '*');
+        }
+      });
+    }
+    return target[prop];
+  }
+});
+</script></body>
+</html>
