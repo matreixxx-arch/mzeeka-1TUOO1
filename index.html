@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mazeky 1TUOO1 - الصفحة الرئيسية</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="description" content="Mazeky 1TUOO1 / مزيكا توتا - منصة موسيقى عربية احترافية جاهزة للنشر مع ربط Supabase وتشغيل الأغاني والبث المباشر." />
+  <meta name="theme-color" content="#060816" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Cairo', sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(255, 92, 92, 0.15), transparent 28%),
+        radial-gradient(circle at bottom left, rgba(0, 255, 209, 0.12), transparent 26%),
+        linear-gradient(135deg, #060816, #0b1228 48%, #050816);
+      color: #fff;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .glass {
+      background: rgba(12, 17, 34, 0.62);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 25px 80px rgba(0,0,0,0.32);
+    }
+    .hero-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .16;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+      background-size: 72px 72px;
+      mask-image: radial-gradient(circle at center, black 35%, transparent 90%);
+    }
+    .tota-watermark {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: clamp(4rem, 16vw, 11rem);
+      font-weight: 800;
+      letter-spacing: 0.35em;
+      color: rgba(255,255,255,0.04);
+      text-shadow: 0 0 40px rgba(0, 255, 209, 0.12);
+      transform: rotate(-12deg);
+      user-select: none;
+      pointer-events: none;
+      z-index: 0;
+      white-space: nowrap;
+    }
+    .content { position: relative; z-index: 1; }
+    .btn {
+      transition: .25s ease;
+      transform: translateY(0);
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .card-hover { transition: .25s ease; }
+    .card-hover:hover { transform: translateY(-4px) scale(1.01); }
+    .marquee { overflow: hidden; white-space: nowrap; }
+    .marquee span { display: inline-block; padding-left: 100%; animation: m 16s linear infinite; }
+    @keyframes m { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+  </style>
+</head>
+<body>
+  <div class="hero-bg"></div>
+  <div class="tota-watermark">TOTA</div>
+
+  <main class="content max-w-7xl mx-auto px-4 py-6 md:py-10">
+    <header class="glass rounded-3xl p-5 md:p-7 mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-sm mb-3">Mazeky 1TUOO1 • Ready to Deploy • TOTA</div>
+        <h1 class="text-3xl md:text-5xl font-extrabold">مزيكا توتا</h1>
+        <p class="text-white/70 mt-2">صفحة رئيسية احترافية مربوطة بـ Supabase لرفع الأغاني وتشغيلها وروابط اللايف.</p>
+      </div>
+      <div class="flex gap-3 flex-wrap">
+        <a class="btn px-5 py-3 rounded-2xl bg-cyan-400 text-slate-950 font-bold" href="#latest">الأغاني الجديدة</a>
+        <a class="btn px-5 py-3 rounded-2xl bg-white/10 border border-white/10" href="admin.html">لوحة الرفع</a>
+      </div>
+    </header>
+
+    <section class="grid lg:grid-cols-3 gap-5 mb-6">
+      <div class="glass rounded-3xl p-5 lg:col-span-2">
+        <div class="marquee text-cyan-300 font-bold mb-4"><span id="ticker">جاري تحميل الروابط من Supabase...</span></div>
+        <div id="heroTrack" class="grid md:grid-cols-[180px_1fr] gap-5 items-center">
+          <div class="w-full aspect-square rounded-3xl bg-white/5 border border-white/10 overflow-hidden flex items-center justify-center">
+            <img id="heroCover" src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=600&q=80" alt="cover" class="w-full h-full object-cover">
+          </div>
+          <div>
+            <p class="text-white/50 text-sm">الاختيار المميز</p>
+            <h2 id="heroTitle" class="text-2xl md:text-4xl font-extrabold mt-2">Mazeky 1TUOO1</h2>
+            <p id="heroArtist" class="text-cyan-300 mt-2">Supabase Connected</p>
+            <p id="heroDesc" class="text-white/70 mt-4 leading-7">واجهة جاهزة للنشر الفعلي مع خلفية TOTA الشفافة ومشغل احترافي وروابط دائمة وربط كامل بالصفحة الرئيسية.</p>
+            <div class="mt-5 flex gap-3 flex-wrap">
+              <button id="playHero" class="btn px-5 py-3 rounded-2xl bg-gradient-to-r from-cyan-400 to-violet-500 text-slate-950 font-bold">تشغيل</button>
+              <a href="#latest" class="btn px-5 py-3 rounded-2xl bg-white/10 border border-white/10">استعرض الكل</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass rounded-3xl p-5">
+        <h3 class="text-xl font-bold mb-4">حالة النظام</h3>
+        <div class="space-y-3 text-sm">
+          <div class="flex justify-between"><span>الاتصال</span><span id="statusConn" class="text-yellow-300">جاري التحقق...</span></div>
+          <div class="flex justify-between"><span>الأغاني</span><span id="statusCount">0</span></div>
+          <div class="flex justify-between"><span>الراديو</span><span class="text-cyan-300">Live Ready</span></div>
+          <div class="flex justify-between"><span>النشر</span><span class="text-emerald-300">Production Ready</span></div>
+        </div>
+        <div class="mt-5 p-4 rounded-2xl bg-white/5 border border-white/10">
+          <p class="text-white/60 text-sm">رابط الإدارة</p>
+          <a class="text-cyan-300 font-bold" href="admin.html">admin.html</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="latest" class="glass rounded-3xl p-5 md:p-6 mb-6">
+      <div class="flex items-center justify-between gap-3 mb-5">
+        <h3 class="text-2xl font-bold">آخر الأغاني</h3>
+        <button id="reloadBtn" class="btn px-4 py-2 rounded-xl bg-white/10 border border-white/10">تحديث</button>
+      </div>
+      <div id="songsGrid" class="grid sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+    </section>
+
+    <section class="grid lg:grid-cols-2 gap-5 mb-8">
+      <div class="glass rounded-3xl p-5">
+        <h3 class="text-xl font-bold mb-4">راديو لايف</h3>
+        <input id="liveUrl" class="w-full px-4 py-3 rounded-2xl bg-black/30 border border-white/10 outline-none" placeholder="حط رابط اللايف هنا" />
+        <div class="flex gap-3 mt-3 flex-wrap">
+          <button id="saveLive" class="btn px-5 py-3 rounded-2xl bg-cyan-400 text-slate-950 font-bold">حفظ</button>
+          <button id="playLive" class="btn px-5 py-3 rounded-2xl bg-white/10 border border-white/10">تشغيل اللايف</button>
+        </div>
+      </div>
+      <div class="glass rounded-3xl p-5">
+        <h3 class="text-xl font-bold mb-4">المشغل</h3>
+        <div id="nowPlaying" class="text-white/70 mb-3">لا يوجد تشغيل الآن</div>
+        <audio id="player" controls class="w-full"></audio>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+    const supabaseClient = window.supabase?.createClient?.(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const songsGrid = document.getElementById('songsGrid');
+    const heroTitle = document.getElementById('heroTitle');
+    const heroArtist = document.getElementById('heroArtist');
+    const heroDesc = document.getElementById('heroDesc');
+    const heroCover = document.getElementById('heroCover');
+    const player = document.getElementById('player');
+    const nowPlaying = document.getElementById('nowPlaying');
+    const ticker = document.getElementById('ticker');
+    const statusConn = document.getElementById('statusConn');
+    const statusCount = document.getElementById('statusCount');
+    const liveUrl = document.getElementById('liveUrl');
+
+    async function loadSongs() {
+      if (!supabaseClient) {
+        statusConn.textContent = 'وضع تجريبي';
+        statusConn.className = 'text-yellow-300';
+        songsGrid.innerHTML = '<div class="text-white/60">أضف بيانات Supabase داخل الملف ثم ارفع المشروع</div>';
+        return;
+      }
+      const { data, error } = await supabaseClient.from('songs').select('*').order('created_at', { ascending: false });
+      if (error) {
+        statusConn.textContent = 'خطأ اتصال';
+        statusConn.className = 'text-red-300';
+        songsGrid.innerHTML = '<div class="text-red-300">تعذر تحميل الأغاني</div>';
+        return;
+      }
+      statusConn.textContent = 'متصل';
+      statusConn.className = 'text-emerald-300';
+      statusCount.textContent = data.length;
+      ticker.textContent = data.length ? data.map(s => s.title).join(' • ') : 'لا توجد أغاني بعد';
+      songsGrid.innerHTML = data.map(song => `
+        <article class="card-hover glass rounded-3xl p-4 cursor-pointer" data-url="${song.file_url || ''}" data-title="${song.title || ''}" data-artist="${song.artist || ''}" data-cover="${song.cover_url || ''}">
+          <div class="flex gap-4">
+            <img src="${song.cover_url || heroCover.src}" class="w-20 h-20 rounded-2xl object-cover bg-white/5" alt="cover">
+            <div class="flex-1">
+              <h4 class="font-bold text-lg">${song.title || 'بدون عنوان'}</h4>
+              <p class="text-white/60 text-sm mt-1">${song.artist || 'Mazeky'}</p>
+              <p class="text-cyan-300 text-xs mt-2">${song.type || 'song'}</p>
+            </div>
+          </div>
+        </article>
+      `).join('');
+
+      document.querySelectorAll('[data-url]').forEach(card => {
+        card.addEventListener('click', () => playTrack({
+          url: card.dataset.url,
+          title: card.dataset.title,
+          artist: card.dataset.artist,
+          cover: card.dataset.cover
+        }));
+      });
+      if (data[0]) {
+        playTrack({
+          url: data[0].file_url,
+          title: data[0].title,
+          artist: data[0].artist,
+          cover: data[0].cover_url
+        }, true);
+      }
+    }
+
+    function playTrack(track, autoplay = false) {
+      if (!track.url) return;
+      player.src = track.url;
+      heroTitle.textContent = track.title || 'Mazeky 1TUOO1';
+      heroArtist.textContent = track.artist || 'Mazeky';
+      heroDesc.textContent = 'تم اختيار هذا المسار من قاعدة البيانات وربطه بالمشغل مباشرة.';
+      if (track.cover) heroCover.src = track.cover;
+      nowPlaying.textContent = `يتم تشغيل: ${track.title || ''}`;
+      document.title = `${track.title || 'Mazeky 1TUOO1'} • مزيكا توتا`;
+      if (autoplay) player.play().catch(() => {});
+    }
+
+    document.getElementById('playHero').addEventListener('click', () => player.play().catch(() => {}));
+    document.getElementById('reloadBtn').addEventListener('click', loadSongs);
+    document.getElementById('saveLive').addEventListener('click', async () => {
+      if (!supabaseClient) return alert('حط بيانات Supabase الأول');
+      const url = liveUrl.value.trim();
+      if (!url) return alert('حط رابط اللايف');
+      await supabaseClient.from('settings').upsert({ key: 'live_url', value: url }, { onConflict: 'key' });
+      alert('تم حفظ رابط اللايف');
+    });
+    document.getElementById('playLive').addEventListener('click', () => {
+      if (!liveUrl.value.trim()) return alert('حط الرابط الأول');
+      player.src = liveUrl.value.trim();
+      player.play().catch(() => {});
+      nowPlaying.textContent = 'تشغيل البث المباشر';
+    });
+
+    loadSongs();
+  </script>
+<script>window.parent.postMessage({ action: "ready" }, "*"); 
+ 
+window.console = new Proxy(console, {
+  get(target, prop) {
+    if (['log', 'warn', 'error'].includes(prop)) {
+      return new Proxy(target[prop], {
+        apply(fn, thisArg, args) {
+          fn.apply(thisArg, args);
+          window.parent.postMessage({ action: 'console', 
+            type: prop, 
+            args: args.map((arg) => {
+              try {
+                return JSON.stringify(arg).replace(/^["']|["']$/g, '');
+              } catch (e) {
+                return arg;
+              }
+            }) 
+          }, '*');
+        }
+      });
+    }
+    return target[prop];
+  }
+});
+</script></body>
+</html>

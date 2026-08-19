@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="لوحة إدارة Mazeky 1TUOO1 / مزيكا توتا" />
+  <title>Admin | Mazeky 1TUOO1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#070b18;--card:rgba(12,16,31,.86);--stroke:rgba(255,255,255,.09);--txt:#f4f7ff;--muted:#9aa6c5;--pri:#7c5cff;--sec:#00d4ff;}
+    *{box-sizing:border-box} body{margin:0;font-family:'Cairo',system-ui;background:radial-gradient(circle at top,#16213e,#070b18 55%);color:var(--txt);min-height:100vh}
+    body::before{content:"TOTA";position:fixed;inset:0;display:grid;place-items:center;font-size:16vw;font-weight:800;letter-spacing:.35em;color:rgba(255,255,255,.04);pointer-events:none;z-index:0}
+    .wrap{position:relative;z-index:1;max-width:1200px;margin:auto;padding:28px}
+    .hero,.panel,.stat{background:var(--card);backdrop-filter:blur(18px);border:1px solid var(--stroke);box-shadow:0 20px 60px rgba(0,0,0,.35);border-radius:28px}
+    .hero{padding:24px;display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
+    .title{margin:0;font-size:34px}.sub{margin:8px 0 0;color:var(--muted)}
+    .btn{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:14px;padding:12px 16px;color:#fff;background:linear-gradient(135deg,var(--pri),var(--sec));text-decoration:none;font-weight:700;cursor:pointer}
+    .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:18px 0}
+    .stat{padding:18px}.stat h3{margin:0 0 6px;font-size:14px;color:var(--muted)}.stat p{margin:0;font-size:28px;font-weight:800}
+    .panel{padding:22px;margin-top:18px}.panel h2{margin:0 0 14px;font-size:22px}
+    .row{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.field{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+    label{font-weight:700;color:#dce4ff} input,textarea{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--stroke);border-radius:16px;padding:14px;color:var(--txt);outline:none;font-family:inherit} textarea{min-height:120px;resize:vertical}
+    table{width:100%;border-collapse:collapse;overflow:hidden;border-radius:16px} th,td{padding:14px;text-align:right;border-bottom:1px solid rgba(255,255,255,.06)} th{color:var(--muted);font-size:13px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap}.mini{padding:10px 14px;border-radius:12px}
+    @media (max-width:900px){.grid,.row{grid-template-columns:1fr}.hero{align-items:flex-start}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <h1 class="title">لوحة إدارة Mazeky 1TUOO1</h1>
+        <p class="sub">إدارة الأغاني، الرابط، والصفحة الرئيسية من مكان واحد — نسخة جاهزة للنشر.</p>
+      </div>
+      <div class="actions">
+        <a class="btn" href="index.html">الرئيسية</a>
+        <a class="btn" href="songs.html">الأغاني</a>
+        <a class="btn" href="player.html">المشغل</a>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="stat"><h3>الأغاني</h3><p id="songCount">0</p></div>
+      <div class="stat"><h3>الحالة</h3><p>جاهز</p></div>
+      <div class="stat"><h3>المظهر</h3><p>TOTA</p></div>
+      <div class="stat"><h3>النشر</h3><p>فعال</p></div>
+    </section>
+
+    <section class="panel">
+      <h2>إضافة / تعديل أغنية</h2>
+      <div class="row">
+        <div class="field"><label>اسم الأغنية</label><input id="name" placeholder="اسم الأغنية" /></div>
+        <div class="field"><label>اسم المطرب</label><input id="artist" placeholder="اسم المطرب" /></div>
+      </div>
+      <div class="field"><label>رابط التشغيل</label><input id="url" placeholder="https://..." /></div>
+      <div class="field"><label>صورة الأغنية</label><input id="cover" placeholder="https://..." /></div>
+      <div class="field"><label>الوصف</label><textarea id="desc" placeholder="وصف قصير للأغنية"></textarea></div>
+      <div class="actions">
+        <button class="btn" id="saveBtn">حفظ محلي</button>
+        <button class="btn" id="loadBtn">تحميل البيانات</button>
+        <button class="btn" id="clearBtn">مسح الحقول</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>قائمة الأغاني</h2>
+      <table>
+        <thead><tr><th>الاسم</th><th>المطرب</th><th>الرابط</th></tr></thead>
+        <tbody id="songsTable"><tr><td colspan="3">لا توجد بيانات بعد</td></tr></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'mazeky_songs';
+    const songCount = document.getElementById('songCount');
+    const table = document.getElementById('songsTable');
+    const fields = ['name','artist','url','cover','desc'].reduce((a,id)=>(a[id]=document.getElementById(id),a),{});
+
+    const render = () => {
+      const songs = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      songCount.textContent = songs.length;
+      if (!songs.length) { table.innerHTML = '<tr><td colspan="3">لا توجد بيانات بعد</td></tr>'; return; }
+      table.innerHTML = songs.map(s => `<tr><td>${s.name||''}</td><td>${s.artist||''}</td><td style="direction:ltr">${s.url||''}</td></tr>`).join('');
+    };
+
+    document.getElementById('saveBtn').onclick = () => {
+      const songs = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      songs.unshift({ name: fields.name.value, artist: fields.artist.value, url: fields.url.value, cover: fields.cover.value, desc: fields.desc.value, id: Date.now() });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(songs));
+      render();
+      alert('تم الحفظ محليًا');
+    };
+    document.getElementById('loadBtn').onclick = render;
+    document.getElementById('clearBtn').onclick = () => Object.values(fields).forEach(i => i.value = '');
+    render();
+  </script>
+<script>window.parent.postMessage({ action: "ready" }, "*"); 
+ 
+window.console = new Proxy(console, {
+  get(target, prop) {
+    if (['log', 'warn', 'error'].includes(prop)) {
+      return new Proxy(target[prop], {
+        apply(fn, thisArg, args) {
+          fn.apply(thisArg, args);
+          window.parent.postMessage({ action: 'console', 
+            type: prop, 
+            args: args.map((arg) => {
+              try {
+                return JSON.stringify(arg).replace(/^["']|["']$/g, '');
+              } catch (e) {
+                return arg;
+              }
+            }) 
+          }, '*');
+        }
+      });
+    }
+    return target[prop];
+  }
+});
+</script></body>
+</html>

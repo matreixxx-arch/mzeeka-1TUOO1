@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mazeky 1TUOO1 - Player</title>
+  <meta name="description" content="مشغل Mazeky 1TUOO1 الرسمي لتشغيل الأغاني والراديو بجودة عالية وتصميم احترافي." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    .glass { background: rgba(255,255,255,0.08); backdrop-filter: blur(18px); }
+    .shadow-glow { box-shadow: 0 0 40px rgba(0, 229, 255, 0.18); }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-cyan-950 text-white overflow-x-hidden">
+  <div class="fixed inset-0 pointer-events-none opacity-15">
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(45,212,191,0.35),transparent_30%),radial-gradient(circle_at_bottom_right,rgba(6,182,212,0.22),transparent_28%)]"></div>
+    <div class="absolute inset-0 flex items-center justify-center text-[18vw] font-black tracking-[0.35em] text-cyan-400/10 select-none">TOTA</div>
+  </div>
+
+  <main class="relative max-w-5xl mx-auto px-4 py-8">
+    <div class="flex items-center justify-between gap-4 mb-8">
+      <a href="index.html" class="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 transition border border-white/10">← الرئيسية</a>
+      <div class="text-center">
+        <h1 class="text-2xl md:text-4xl font-black text-cyan-300">Mazeky 1TUOO1</h1>
+        <p class="text-white/70 text-sm mt-1">Player احترافي للتشغيل الفعلي</p>
+      </div>
+      <div class="w-24"></div>
+    </div>
+
+    <section class="glass shadow-glow border border-white/10 rounded-3xl p-6 md:p-8">
+      <div class="grid md:grid-cols-[220px_1fr] gap-8 items-center">
+        <div class="w-full aspect-square rounded-3xl bg-gradient-to-br from-cyan-400/30 to-fuchsia-500/20 border border-white/10 flex items-center justify-center text-6xl font-black text-white/90">
+          TOTA
+        </div>
+
+        <div>
+          <div class="flex flex-wrap items-center gap-3 mb-4">
+            <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/20 text-sm">Live</span>
+            <span class="px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/20 text-sm">Mazeky Player</span>
+          </div>
+
+          <h2 id="trackTitle" class="text-3xl md:text-5xl font-black mb-2">جاهز للتشغيل</h2>
+          <p id="trackArtist" class="text-white/70 text-lg mb-6">اختار أغنية من الصفحة الرئيسية أو صفحة الأغاني</p>
+
+          <div class="flex flex-wrap gap-3 mb-6">
+            <button id="playBtn" class="px-6 py-3 rounded-full bg-cyan-400 text-slate-950 font-bold hover:bg-cyan-300 transition">تشغيل</button>
+            <button id="stopBtn" class="px-6 py-3 rounded-full bg-white/10 hover:bg-white/20 transition border border-white/10">إيقاف</button>
+            <a href="songs.html" class="px-6 py-3 rounded-full bg-white/10 hover:bg-white/20 transition border border-white/10">الأغاني</a>
+          </div>
+
+          <div class="space-y-4">
+            <div class="h-2 rounded-full bg-white/10 overflow-hidden">
+              <div id="progressBar" class="h-full w-0 bg-gradient-to-r from-cyan-400 to-fuchsia-500"></div>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm text-white/70">
+              <div class="bg-white/5 rounded-2xl p-3 border border-white/10"><span class="block text-white font-bold">الحالة</span><span id="statusText">متوقف</span></div>
+              <div class="bg-white/5 rounded-2xl p-3 border border-white/10"><span class="block text-white font-bold">النوع</span><span>MP3 / Radio</span></div>
+              <div class="bg-white/5 rounded-2xl p-3 border border-white/10"><span class="block text-white font-bold">الجودة</span><span>HD</span></div>
+              <div class="bg-white/5 rounded-2xl p-3 border border-white/10"><span class="block text-white font-bold">الحساب</span><span>Supabase</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <audio id="audio" class="hidden" controls></audio>
+    </section>
+  </main>
+
+  <script>
+    const supabaseUrl = 'YOUR_SUPABASE_URL';
+    const supabaseKey = 'YOUR_SUPABASE_ANON_KEY';
+    const supabase = (window.supabaseUrl && window.supabaseKey) ? null : null;
+
+    const audio = document.getElementById('audio');
+    const playBtn = document.getElementById('playBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const progressBar = document.getElementById('progressBar');
+    const statusText = document.getElementById('statusText');
+    const trackTitle = document.getElementById('trackTitle');
+    const trackArtist = document.getElementById('trackArtist');
+
+    let currentUrl = '';
+
+    function setStatus(text) { statusText.textContent = text; }
+
+    function updateProgress() {
+      if (!audio.duration) return;
+      const p = Math.min((audio.currentTime / audio.duration) * 100, 100);
+      progressBar.style.width = p + '%';
+    }
+
+    async function loadTrack() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('mazeky-current-track') || 'null');
+        if (saved?.url) {
+          currentUrl = saved.url;
+          trackTitle.textContent = saved.title || 'أغنية تشغيل';
+          trackArtist.textContent = saved.artist || 'Mazeky 1TUOO1';
+          audio.src = currentUrl;
+        } else {
+          trackTitle.textContent = 'لم يتم اختيار أغنية بعد';
+          trackArtist.textContent = 'ارجع للرئيسية أو صفحة الأغاني واختر ملف';
+        }
+      } catch (e) {}
+    }
+
+    playBtn.addEventListener('click', async () => {
+      if (!audio.src) await loadTrack();
+      if (!audio.src) return;
+      await audio.play();
+      setStatus('يعمل الآن');
+    });
+
+    stopBtn.addEventListener('click', () => {
+      audio.pause();
+      audio.currentTime = 0;
+      setStatus('متوقف');
+      progressBar.style.width = '0%';
+    });
+
+    audio.addEventListener('timeupdate', updateProgress);
+    audio.addEventListener('play', () => setStatus('يعمل الآن'));
+    audio.addEventListener('pause', () => setStatus('متوقف'));
+    audio.addEventListener('ended', () => setStatus('انتهى التشغيل'));
+
+    loadTrack();
+  </script>
+<script>window.parent.postMessage({ action: "ready" }, "*"); 
+ 
+window.console = new Proxy(console, {
+  get(target, prop) {
+    if (['log', 'warn', 'error'].includes(prop)) {
+      return new Proxy(target[prop], {
+        apply(fn, thisArg, args) {
+          fn.apply(thisArg, args);
+          window.parent.postMessage({ action: 'console', 
+            type: prop, 
+            args: args.map((arg) => {
+              try {
+                return JSON.stringify(arg).replace(/^["']|["']$/g, '');
+              } catch (e) {
+                return arg;
+              }
+            }) 
+          }, '*');
+        }
+      });
+    }
+    return target[prop];
+  }
+});
+</script></body>
+</html>

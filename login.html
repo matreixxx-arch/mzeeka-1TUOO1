@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mazeky 1TUOO1 | تسجيل الدخول</title>
+  <meta name="description" content="تسجيل دخول الأدمن إلى لوحة إدارة Mazeky 1TUOO1 / مزيكا توتا" />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 text-white flex items-center justify-center px-4">
+  <div class="absolute inset-0 pointer-events-none opacity-20 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.18),transparent_35%),radial-gradient(circle_at_bottom,rgba(236,72,153,0.16),transparent_30%)]"></div>
+  <div class="relative w-full max-w-md overflow-hidden rounded-3xl border border-white/10 bg-white/5 p-8 shadow-2xl backdrop-blur-xl">
+    <div class="absolute inset-0 opacity-10">
+      <div class="absolute inset-0 flex items-center justify-center text-7xl font-black tracking-[0.35em] text-white/20 select-none">TOTA</div>
+    </div>
+    <div class="relative">
+      <div class="mb-6 text-center">
+        <div class="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-fuchsia-500/20 text-2xl font-black text-fuchsia-300">M</div>
+        <h1 class="mb-2 text-3xl font-black">تسجيل الدخول</h1>
+        <p class="text-white/60">دخول الأدمن إلى لوحة الإدارة.</p>
+      </div>
+
+      <form class="space-y-4" onsubmit="event.preventDefault(); window.location.href='admin.html';">
+        <input class="w-full rounded-2xl border border-white/10 bg-black/30 px-4 py-3 outline-none placeholder:text-white/30 focus:border-fuchsia-500" placeholder="اسم المستخدم" />
+        <input type="password" class="w-full rounded-2xl border border-white/10 bg-black/30 px-4 py-3 outline-none placeholder:text-white/30 focus:border-fuchsia-500" placeholder="كلمة المرور" />
+        <button class="w-full rounded-2xl bg-fuchsia-600 px-4 py-3 font-semibold transition hover:bg-fuchsia-500">دخول</button>
+      </form>
+
+      <a href="index.html" class="mt-4 block text-center text-sm text-white/50 hover:text-white">رجوع للرئيسية</a>
+    </div>
+  </div>
+<script>window.parent.postMessage({ action: "ready" }, "*"); 
+ 
+window.console = new Proxy(console, {
+  get(target, prop) {
+    if (['log', 'warn', 'error'].includes(prop)) {
+      return new Proxy(target[prop], {
+        apply(fn, thisArg, args) {
+          fn.apply(thisArg, args);
+          window.parent.postMessage({ action: 'console', 
+            type: prop, 
+            args: args.map((arg) => {
+              try {
+                return JSON.stringify(arg).replace(/^["']|["']$/g, '');
+              } catch (e) {
+                return arg;
+              }
+            }) 
+          }, '*');
+        }
+      });
+    }
+    return target[prop];
+  }
+});
+</script></body>
+</html>
